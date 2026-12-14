@@ -237,7 +237,7 @@ Raw numbers: [`eval/scorecard-final.json`](eval/scorecard-final.json). Scorer: [
 
 ## 🚀 Getting Started
 
-> ⚠️ **This creates real AWS resources** (four 1 GiB volumes, two snapshots, an Elastic IP, a stopped t3.micro and an IAM role; about $0.02 a day). Run `./infra/teardown.sh` when you finish.
+> ⚠️ **This creates real AWS resources** (four 1 GiB volumes, two snapshots, an Elastic IP, a stopped t3.micro and an IAM role; about $0.16 a day, mostly the idle Elastic IP). Run `./infra/teardown.sh` when you finish.
 
 **Requirements:** Python 3.11, AWS credentials that can create an IAM role and EC2 resources in `us-east-1`, Bedrock access to Amazon Nova Pro, and a Sentry project DSN. Without a DSN, spans are still written to `runs/<run>/spans-*.jsonl`.
 
