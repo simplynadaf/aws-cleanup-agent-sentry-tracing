@@ -1,6 +1,6 @@
 # aws-cleanup-agent-sentry-tracing
 
-**An AWS cost-cleanup agent with delete rights, and a flight recorder that checks every delete against three witnesses: what the agent *said*, what the Sentry trace shows it *did*, and what AWS CloudTrail *recorded*.**
+**An AWS cost-cleanup agent with delete rights, and Sentry tracing that checks every delete against three witnesses: what the agent *said*, what the Sentry trace shows it *did*, and what AWS CloudTrail *recorded*.**
 
 Built for the [DEV Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02).
 
@@ -64,7 +64,7 @@ python -m eval.run_eval --mode guarded --repeats 3
 python -m eval.score runs/eval-naive-* runs/eval-guarded-*
 python -m eval.reconcile runs/eval-naive-*  # wait ~10 minutes for CloudTrail
 
-python -m ui.server                          # live Flight Recorder on http://localhost:8787
+python -m ui.server                          # live Sentry tracing UI on http://localhost:8787
 ./infra/teardown.sh                          # delete everything tagged project=sentry-demo
 ```
 

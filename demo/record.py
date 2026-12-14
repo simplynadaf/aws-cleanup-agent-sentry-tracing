@@ -32,7 +32,7 @@ def narrate():
 CARD = """<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#07080a;color:#eceef2;font-family:Inter,sans-serif">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <div style="text-align:center;max-width:1100px;padding:0 60px">
-<div style="font:500 14px 'JetBrains Mono';letter-spacing:.2em;color:#8d94a3;text-transform:uppercase">CloudJanitor · Flight Recorder</div>
+<div style="font:500 14px 'JetBrains Mono';letter-spacing:.2em;color:#8d94a3;text-transform:uppercase">AWS Cleanup Agent · Sentry Tracing</div>
 <h1 style="font:400 76px/1.05 'Instrument Serif',serif;margin:22px 0 18px">{title}</h1>
 <div style="font-size:24px;color:#ff9a5c">{sub}</div></div></body></html>"""
 

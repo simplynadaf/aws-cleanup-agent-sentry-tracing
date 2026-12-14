@@ -1,4 +1,4 @@
-name: Flight Recorder replay (GitHub Pages)
+name: Sentry tracing replay (GitHub Pages)
 on:
   push:
     branches: [main]

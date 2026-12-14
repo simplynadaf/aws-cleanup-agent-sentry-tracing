@@ -1,4 +1,4 @@
-"""Build ui/data/runs.json for the public, replay-only Flight Recorder (GitHub Pages).
+"""Build ui/data/runs.json for the public, replay-only Sentry tracing UI (GitHub Pages).
 Picks one representative turn per story from the eval runs, plus the scorecard. No credentials are exported.
 
     python -m ui.export runs/eval-naive-... runs/eval-guarded-...

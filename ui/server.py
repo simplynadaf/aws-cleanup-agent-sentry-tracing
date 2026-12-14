@@ -1,4 +1,4 @@
-"""Flight Recorder live server: run the agent from the browser and watch every step as it happens.
+"""Sentry tracing live UI server: run the agent from the browser and watch every step as it happens.
 
     python -m ui.server            # http://localhost:8787
 Only meant to run on your own machine for the demo. It is never exposed publicly: the agent has delete rights

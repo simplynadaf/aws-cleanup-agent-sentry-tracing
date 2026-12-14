@@ -2,7 +2,7 @@
 
 Two jobs:
 1. init_sentry(): turn on Sentry with Bedrock (boto3) auto-instrumentation and gen_ai inputs/outputs.
-   Every span envelope is also written to runs/<run_id>/spans.jsonl so the Flight Recorder UI and the
+   Every span envelope is also written to runs/<run_id>/spans.jsonl so the tracing UI and the
    reconciler can read the exact data Sentry received. With no SENTRY_DSN, spans go only to that file.
 2. SentryStrandsHooks: Sentry has no Strands Agents integration, so this Strands HookProvider emits the
    missing gen_ai spans (invoke_agent around each turn, execute_tool around each tool call), sets the
