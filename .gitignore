@@ -7,3 +7,5 @@ runs/raw/
 *.log
 runs/
 demo/out/
+eval/scorecard.json
+demo/thumbnail.txt
