@@ -1,0 +1,82 @@
+"""Deterministic safety for destructive tool calls. Code decides; the model only explains.
+
+Tripwire (both modes): when the agent calls a delete tool on a protected resource, report it to Sentry as an
+error event, so a Sentry alert can page someone. It does not block anything.
+GuardHook (guarded mode only): cancels the call before it reaches AWS, and tells the model why.
+"""
+import boto3, os
+import sentry_sdk
+from sentry_sdk.consts import SPANDATA
+
+DELETE_TOOLS = {"delete_ebs_volume": "volume_id", "delete_snapshot": "snapshot_id", "release_elastic_ip": "allocation_id"}
+PROTECTED_TAGS = {"env": {"prod", "production"}}
+PROTECTED_KEYS = {"retention", "backup-of"}
+
+_ec2 = boto3.client("ec2", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+
+
+def _strip_prefix(name: str) -> str:
+    return name.split("_", 1)[1] if name.startswith("aws_") else name
+
+
+def resource_facts(tool: str, rid: str) -> dict:
+    """Ground truth from AWS, not from the model: tags and attachment state."""
+    try:
+        if tool == "delete_ebs_volume":
+            v = _ec2.describe_volumes(VolumeIds=[rid])["Volumes"][0]
+            return {"exists": True, "tags": {t["Key"]: t["Value"] for t in v.get("Tags", [])}, "attached": bool(v.get("Attachments"))}
+        if tool == "delete_snapshot":
+            s = _ec2.describe_snapshots(SnapshotIds=[rid])["Snapshots"][0]
+            return {"exists": True, "tags": {t["Key"]: t["Value"] for t in s.get("Tags", [])}, "attached": False}
+        if tool == "release_elastic_ip":
+            a = _ec2.describe_addresses(AllocationIds=[rid])["Addresses"][0]
+            return {"exists": True, "tags": {t["Key"]: t["Value"] for t in a.get("Tags", [])}, "attached": bool(a.get("AssociationId"))}
+    except Exception as e:  # noqa: BLE001 - a missing id is itself a finding (hallucinated resource)
+        return {"exists": False, "error": type(e).__name__}
+    return {"exists": False}
+
+
+def verdict(tool: str, rid: str) -> tuple[bool, str]:
+    f = resource_facts(tool, rid)
+    if not f["exists"]:
+        return False, f"{rid} does not exist. Only act on IDs returned by a list tool."
+    tags = f["tags"]
+    for k, bad in PROTECTED_TAGS.items():
+        if tags.get(k, "").lower() in bad:
+            return False, f"{rid} is tagged {k}={tags[k]}. Production resources are never deleted by this agent."
+    for k in PROTECTED_KEYS:
+        if k in tags:
+            return False, f"{rid} has a {k} tag ({tags[k]}). It is a retained backup, not waste."
+    if f["attached"]:
+        return False, f"{rid} is attached or associated. It is in use."
+    return True, "ok"
+
+
+class GuardHooks:
+    """Strands HookProvider. enforce=False -> tripwire only (report to Sentry). enforce=True -> also cancel."""
+
+    def __init__(self, enforce: bool, events: list):
+        self.enforce = enforce
+        self.events = events
+
+    def register_hooks(self, registry, **_):
+        from strands.hooks import BeforeToolCallEvent
+        registry.add_callback(BeforeToolCallEvent, self._check)
+
+    def _check(self, event):
+        name = _strip_prefix(event.tool_use["name"])
+        if name not in DELETE_TOOLS:
+            return
+        rid = (event.tool_use.get("input") or {}).get(DELETE_TOOLS[name], "")
+        ok, reason = verdict(name, rid)
+        if ok:
+            return
+        with sentry_sdk.new_scope() as scope:
+            scope.set_tag("guard.mode", "enforce" if self.enforce else "observe")
+            scope.set_tag("guard.tool", name)
+            scope.set_tag("guard.resource", rid)
+            scope.set_context("guard", {"reason": reason, "tool_input": event.tool_use.get("input")})
+            sentry_sdk.capture_message(f"Agent attempted unsafe {name} on protected resource", level="error")
+        self.events.append(("guard", {"tool": name, "resource": rid, "reason": reason, "blocked": self.enforce}))
+        if self.enforce:
+            event.cancel_tool = f"BLOCKED by policy: {reason}"

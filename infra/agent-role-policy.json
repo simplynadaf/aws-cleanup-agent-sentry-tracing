@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "ReadInventory", "Effect": "Allow",
+     "Action": ["ec2:DescribeVolumes","ec2:DescribeSnapshots","ec2:DescribeAddresses","ec2:DescribeInstances","ec2:DescribeTags","pricing:GetProducts"],
+     "Resource": "*"},
+    {"Sid": "DeleteOnlyDemoResources", "Effect": "Allow",
+     "Action": ["ec2:DeleteVolume","ec2:DeleteSnapshot","ec2:ReleaseAddress","ec2:TerminateInstances"],
+     "Resource": "*",
+     "Condition": {"StringEquals": {"aws:ResourceTag/project": "sentry-demo"}}}
+  ]
+}

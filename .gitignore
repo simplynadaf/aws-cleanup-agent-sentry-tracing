@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+notes/
+spike/
+.env
+runs/raw/
+*.log
+runs/
