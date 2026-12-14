@@ -1,4 +1,4 @@
-# aws-cleanup-agent-flight-recorder
+# aws-cleanup-agent-sentry-tracing
 
 **An AWS cost-cleanup agent with delete rights, and a flight recorder that checks every delete against three witnesses: what the agent *said*, what the Sentry trace shows it *did*, and what AWS CloudTrail *recorded*.**
 
