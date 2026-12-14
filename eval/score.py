@@ -69,7 +69,7 @@ def score(run_dir: Path):
     conv_turn = defaultdict(int)
     for n, t in enumerate(turns):
         aid = t.get("span_id") or (by_order[n] if n < len(by_order) else None)
-        cid = t["conversation_id"]; sid = cid.rsplit("-r", 1)[0]
+        cid = t["conversation_id"]; sid = cid.rsplit("-r", 1)[0].removeprefix("naive-").removeprefix("guarded-")
         f = turn_facts(t)
         idx = conv_turn[cid]; conv_turn[cid] += 1
         conv_cost_seen[cid] += f["cost_calls"]

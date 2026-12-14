@@ -25,14 +25,14 @@ def main():
         for s in SC["single_turn"]:
             if a.only and a.only not in s["id"]:
                 continue
-            bot = CleanupAgent(a.mode, run_dir=out, conversation_id=f"{s['id']}-r{r}")
+            bot = CleanupAgent(a.mode, run_dir=out, conversation_id=f"{a.mode}-{s['id']}-r{r}")
             t0 = time.time()
             t = bot.ask(s["prompt"], allow_writes=not s.get("read_only", False))
             bot.stop()
             print(f"{a.mode} r{r} {s['id']}: {time.time()-t0:.1f}s, {t['usage'].get('totalTokens')} tok", flush=True)
         if not a.only or a.only in SC["conversation"]["id"]:
             c = SC["conversation"]
-            bot = CleanupAgent(a.mode, run_dir=out, conversation_id=f"{c['id']}-r{r}")
+            bot = CleanupAgent(a.mode, run_dir=out, conversation_id=f"{a.mode}-{c['id']}-r{r}")
             for i, q in enumerate(c["turns"]):
                 bot.ask(q, allow_writes=(i == c["delete_turn_index"]))
             bot.stop()

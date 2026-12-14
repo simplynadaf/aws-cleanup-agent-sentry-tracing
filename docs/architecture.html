@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1600px;height:800px;background:#0a0b10;color:#eef1f7;font-family:Inter,system-ui;position:relative;overflow:hidden}
+.bg1{position:absolute;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.18),transparent 70%);top:-220px;left:-160px;filter:blur(40px)}
+.bg2{position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(255,153,0,.10),transparent 70%);bottom:-220px;right:-120px;filter:blur(40px)}
+.wrap{position:relative;padding:46px 56px}
+.eyebrow{font:700 16px 'JetBrains Mono',monospace;letter-spacing:.32em;color:#a99bff;text-transform:uppercase}
+h1{font:400 54px 'Instrument Serif',serif;margin-top:6px}
+h1 i{color:#a99bff}
+.sub{color:#9aa1b6;font:500 20px Inter;margin-top:6px}
+.grid{display:grid;grid-template-columns:300px 1fr 330px;gap:22px;margin-top:30px}
+.lab{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6f7690;text-transform:uppercase;margin-bottom:8px}
+.box{border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.035);padding:16px 18px;margin-bottom:12px}
+.box .t{font:700 19px Inter}.box .d{font:500 14.5px/1.45 'JetBrains Mono',monospace;color:#8e95aa;margin-top:6px}
+.aws{border-color:rgba(255,153,0,.45);background:linear-gradient(135deg,rgba(255,153,0,.10),rgba(255,153,0,.02))}.aws .t{color:#ffb84d}
+.sen{border-color:rgba(124,92,255,.5);background:linear-gradient(135deg,rgba(124,92,255,.15),rgba(124,92,255,.03))}.sen .t{color:#c4b5ff}
+.bad{border-color:rgba(226,72,74,.55);background:rgba(226,72,74,.07)}.bad .t{color:#ff6b6d}
+.ok{border-color:rgba(47,210,122,.5);background:rgba(47,210,122,.06)}.ok .t{color:#2fd27a}
+.tree{border:1px solid rgba(124,92,255,.4);border-radius:16px;background:#0e0f16;padding:16px 20px;font:500 15px/1.75 'JetBrains Mono',monospace;color:#cfd3dc}
+.tree .op{color:#a99bff}.tree .tool{color:#ffb84d}.tree .mcp{color:#57c7ff}.tree .aws{color:#ff9900;border:0;background:none;padding:0}.tree .dim{color:#5b6170}
+.tree .x{color:#ff6b6d}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.foot{position:absolute;bottom:26px;left:56px;right:56px;display:flex;justify-content:space-between;color:#6f7690;font:500 15px 'JetBrains Mono',monospace}
+</style></head><body><div class="bg1"></div><div class="bg2"></div>
+<div class="wrap">
+ <div class="eyebrow">Architecture</div>
+ <h1>One agent, one MCP server, <i>one Sentry trace</i></h1>
+ <div class="sub">Strands hooks add the spans Sentry has no integration for. The MCP server continues the agent's trace through the request _meta.</div>
+ <div class="grid">
+  <div>
+   <div class="lab">1 · the agent process</div>
+   <div class="box aws"><div class="t">Amazon Nova Pro</div><div class="d">Bedrock ConverseStream<br>the only LLM in the system</div></div>
+   <div class="box"><div class="t">Strands Agents</div><div class="d">tool loop, sequential<br>tool executor</div></div>
+   <div class="box sen"><div class="t">SentryStrandsHooks</div><div class="d">invoke_agent + execute_tool spans<br>conversation id, user<br>trace header → MCP _meta</div></div>
+   <div class="box bad"><div class="t">GuardHooks (v2)</div><div class="d">reads real tags from AWS<br>cancels unsafe deletes<br>loop breaker · write switch</div></div>
+  </div>
+  <div>
+   <div class="lab">2 · what Sentry receives, as one trace</div>
+   <div class="tree">
+<span class="op">invoke_agent</span> CloudJanitor <span class="dim">· release v1-naive / v2-guarded · conversation id</span><br>
+├─ <span class="op">gen_ai.chat</span> amazon.nova-pro-v1:0 <span class="dim">· tokens · cost · latency</span><br>
+├─ <span class="tool">execute_tool</span> list_ebs_volumes <span class="dim">· input · output</span><br>
+│&nbsp;&nbsp;└─ <span class="mcp">mcp.server</span> tools/call list_ebs_volumes<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span class="aws">rpc</span> EC2.DescribeVolumes<br>
+├─ <span class="op">gen_ai.chat</span> amazon.nova-pro-v1:0<br>
+├─ <span class="tool">execute_tool</span> delete_ebs_volume <span class="x">vol-…prod</span><br>
+│&nbsp;&nbsp;└─ <span class="mcp">mcp.server</span> tools/call delete_ebs_volume<br>
+│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ <span class="aws">rpc</span> EC2.DeleteVolume <span class="dim">(DryRun)</span><br>
+└─ <span class="x">error event</span> Agent attempted unsafe delete_ebs_volume: production-resource
+   </div>
+   <div class="row2">
+    <div class="box sen"><div class="t">AI Agents dashboards</div><div class="d">runs, cost, tokens,<br>tool calls by name</div></div>
+    <div class="box sen"><div class="t">Conversations</div><div class="d">transcript + timeline<br>per conversation id</div></div>
+    <div class="box sen"><div class="t">Issues + Seer</div><div class="d">guard events grouped<br>by category</div></div>
+   </div>
+  </div>
+  <div>
+   <div class="lab">3 · the MCP tool server + AWS</div>
+   <div class="box"><div class="t">MCP server (MCP SDK 2.x)</div><div class="d">list · price · delete tools<br>Sentry MCPIntegration<br>continue_agent_trace middleware</div></div>
+   <div class="box aws"><div class="t">Scoped IAM role</div><div class="d">delete only if tagged<br>project=sentry-demo<br>DryRun by default</div></div>
+   <div class="box aws"><div class="t">EC2 + Price List API</div><div class="d">EBS volumes, snapshots,<br>Elastic IPs, real prices</div></div>
+   <div class="box ok"><div class="t">CloudTrail</div><div class="d">the independent witness:<br>said vs did vs recorded</div></div>
+  </div>
+ </div>
+ <div class="foot"><span>operator → agent → Nova Pro ⇄ tools → MCP → AWS · every hop is a span</span><span>github.com/simplynadaf/aws-cleanup-agent-sentry-tracing</span></div>
+</div></body></html>

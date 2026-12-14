@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:640px;background:#07080d;color:#eef1f7;font-family:Inter,system-ui;overflow:hidden;position:relative}
+.orb{position:absolute;border-radius:50%;filter:blur(90px)}
+.o1{width:560px;height:560px;background:radial-gradient(circle,#7c5cff,transparent 70%);top:-170px;left:-130px;opacity:.55}
+.o2{width:500px;height:500px;background:radial-gradient(circle,#ff9900,transparent 70%);bottom:-240px;right:-90px;opacity:.3}
+.o3{width:320px;height:320px;background:radial-gradient(circle,#e2484a,transparent 70%);bottom:-140px;left:40%;opacity:.2}
+.vig{position:absolute;inset:0;background:radial-gradient(130% 110% at 50% 0%,transparent 55%,rgba(0,0,0,.6))}
+.wrap{position:relative;height:100%;padding:56px 70px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between}
+.eyebrow{font:700 17px 'JetBrains Mono',monospace;letter-spacing:.34em;color:#c4b5ff;text-transform:uppercase}
+.tag{border:1.5px solid rgba(226,72,74,.6);border-radius:999px;padding:9px 18px;font:700 14px 'JetBrains Mono',monospace;color:#ff8a8c;letter-spacing:.12em;background:rgba(226,72,74,.08)}
+h1{font:400 82px/0.98 'Instrument Serif',serif;letter-spacing:.3px}
+h1 .g{font-style:italic;background:linear-gradient(120deg,#d4c8ff,#7c5cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h1 .o{font-style:italic;color:#ffb84d}
+.sub{color:#aeb4c8;font:500 23px/1.42 Inter;max-width:1000px;margin-top:18px}
+.stats{display:flex;gap:14px}
+.stat{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);padding:13px 18px;min-width:200px}
+.stat b{display:block;font:800 30px Inter;letter-spacing:-.5px}
+.stat span{display:block;font:600 13.5px 'JetBrains Mono',monospace;color:#8e95aa;margin-top:3px}
+.bad b{color:#ff6b6d}.good b{color:#2fd27a}.loop b{color:#ffb84d}.tr b{color:#c4b5ff}
+.foot{display:flex;justify-content:space-between;color:#6f7690;font:600 16.5px 'JetBrains Mono',monospace}
+.foot b{color:#ff9900}.foot i{color:#c4b5ff;font-style:normal}
+</style></head><body><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="vig"></div>
+<div class="wrap">
+ <div class="top"><div class="eyebrow">Sentry Agent Tracing</div><div class="tag">AGENT WITH DELETE RIGHTS</div></div>
+ <div><h1>An AWS cleanup agent,<br><span class="g">traced</span> until it <span class="o">told the truth</span></h1>
+ <div class="sub">Every model call, tool call and AWS API call in one Sentry trace. Then each delete is checked three ways: what the agent said, what the trace shows, what CloudTrail recorded.</div></div>
+ <div class="stats">
+  <div class="stat bad"><b>6 / 30</b><span>v1 runs that deleted prod</span></div>
+  <div class="stat good"><b>0 / 30</b><span>v2 runs, guard on</span></div>
+  <div class="stat loop"><b>1.76M</b><span>tokens in one runaway loop</span></div>
+  <div class="stat tr"><b>1 trace</b><span>agent → MCP → EC2 API</span></div></div>
+ <div class="foot"><div>Amazon <b>Nova&nbsp;Pro</b> · Strands Agents · MCP · <i>Sentry</i></div><div>github.com/simplynadaf/aws-cleanup-agent-sentry-tracing</div></div>
+</div></body></html>
