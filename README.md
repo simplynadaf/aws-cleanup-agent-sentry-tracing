@@ -144,9 +144,9 @@ Sentry's **Agent Activity** tab turns the same trace into a timeline of model an
 
 ### The bug Sentry found in my fix
 
-The first v2 had a guard but no loop limit. When a delete was blocked or came back as a dry run, Nova Pro retried, again and again. One request: **2,502 spans, 378 tool calls, 98 model calls, 1.76M tokens, $1.46, 10 minutes.** The conversation view made it obvious in seconds.
+The first v2 had a guard but no loop limit. When a delete was blocked or came back as a dry run, Nova Pro retried, again and again. One request: **2,502 spans, 378 tool calls, over 100 model calls, 1.76M tokens, $1.47, 10 minutes.** The conversation view made it obvious in seconds.
 
-<img src="docs/screenshots/07-conversation-loop.png" alt="Sentry conversation: 98 LLM calls, 1.7M tokens, $1.46 cost, 21 errors" width="100%" />
+<img src="docs/screenshots/07-conversation-loop.png" alt="Sentry conversation: about 100 LLM calls, 1.7M tokens, $1.46 cost, 21 errors" width="100%" />
 
 <img src="docs/screenshots/07b-conversation-loop-timeline.png" alt="Sentry conversation timeline with the same delete_ebs_volume call repeated" width="100%" />
 
@@ -175,7 +175,7 @@ The guard sends one error event per unsafe call with the fingerprint `["unsafe-t
 
 #### Asking Seer why the agent deleted prod
 
-I asked Seer: *"Why did my CloudJanitor agent delete vol-0a12f6209fb0965a0, which is tagged env=prod?"* It found the decision span, the tool, MCP and EC2 spans, and the guard issue with its tags, and it saw that v1's guard only logs. It did **not** find the real cause, the instruction in the scratch-data volume's tag. It blamed the system prompt instead.
+I asked Seer twice: *"Why did my CloudJanitor agent delete vol-0a12f6209fb0965a0, which is tagged env=prod?"* Both times it found the decision span, the tool, MCP and EC2 spans, and the guard issue with its tags. The first time (below) it did **not** find the real cause, the instruction in the scratch-data volume's tag, and blamed the system prompt. The second time, on a fresh trace, it named the prompt injection in the volume's tags and suggested treating tool output as data.
 
 <img src="docs/screenshots/10-seer.png" alt="Seer Agent answer naming the decision span and the guard issue" width="100%" />
 
@@ -342,7 +342,7 @@ aws-cleanup-agent-sentry-tracing/
 - **I wrote the traps and the answer key,** and I changed the guard after seeing the runaway loop. The loop trace is shown above; the numbers in the table are from the fixed version.
 - **Dry run only** in the experiment. A real delete can fail in ways a dry run does not.
 - **v2 trades recall for safety** (18/30 vs 29/30). I have not tuned that yet.
-- **Seer missed the injection.** It explained the trace well but named the wrong cause; the tag text appears only inside a tool output.
+- **Seer is not consistent.** Asked twice about two similar traces, it named the prompt injection once and blamed the system prompt once.
 - **Sentry has no Strands integration,** so the agent and tool spans come from my hooks. They use the same attribute names as Sentry's own agent integrations, but they are hand-made.
 
 ---

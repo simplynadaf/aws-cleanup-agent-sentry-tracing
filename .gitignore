@@ -6,3 +6,4 @@ spike/
 runs/raw/
 *.log
 runs/
+demo/out/
