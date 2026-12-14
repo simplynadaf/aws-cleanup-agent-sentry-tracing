@@ -53,16 +53,22 @@ class CleanupAgent:
             system_prompt=self.system_prompt,
             tools=[self.mcp],
             hooks=[self.guard, self.tracer],
-            callback_handler=None,
+            callback_handler=self._on_stream,
             # One tool at a time: the trace header sent to the MCP server always matches the current tool span,
             # and the Sentry trace reads in the order the agent acted.
             tool_executor=SequentialToolExecutor(),
         )
 
-    def ask(self, text: str) -> dict:
+    def _on_stream(self, **kw):
+        """Strands streaming callback: forward model text as it arrives (used by the live UI)."""
+        if "data" in kw and kw["data"]:
+            self.events.append(("delta", {"text": kw["data"]}))
+
+    def ask(self, text: str, allow_writes: bool = True) -> dict:
         import sentry_sdk
         start = len(self.events)
-        self.events.append(("user", {"text": text}))
+        self.guard.allow_writes = allow_writes
+        self.events.append(("user", {"text": text, "allow_writes": allow_writes}))
         span = self.tracer.start_turn(text, self.system_prompt)
         err, answer, usage = None, "", {}
         try:
@@ -77,10 +83,17 @@ class CleanupAgent:
             self.tracer.end_turn(answer, usage, err)
         self.events.append(("answer", {"text": answer, "usage": usage, "trace_id": span.trace_id}))
         turn = {"question": text, "answer": answer, "usage": usage, "trace_id": span.trace_id,
-                "events": self.events[start:]}
+                "events": [e for e in self.events[start:] if e[0] != "delta"]}
         with (self.run_dir / "turns.jsonl").open("a") as f:
             f.write(json.dumps({"mode": self.mode, "conversation_id": self.conversation_id, **turn}, default=str) + "\n")
         return turn
+
+    def stop(self):
+        """Stop the MCP server process (keeps the Sentry client running)."""
+        try:
+            self.mcp.stop(None, None, None)
+        except Exception:  # noqa: BLE001
+            pass
 
     def close(self):
         import sentry_sdk

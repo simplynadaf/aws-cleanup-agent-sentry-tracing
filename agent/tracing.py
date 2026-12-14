@@ -28,9 +28,17 @@ def _tee(envelope, path: Path):
                 f.write(json.dumps({"type": item.type, "ts": time.time(), "payload": item.payload.json}) + "\n")
 
 
+_INITIALISED = {}
+
+
 def init_sentry(run_dir: Path, service: str, extra_integrations=()):
     run_dir.mkdir(parents=True, exist_ok=True)
     spans_file = run_dir / f"spans-{service}.jsonl"
+    if _INITIALISED.get(service) == spans_file:  # many agents in one eval process share one client
+        return spans_file
+    if _INITIALISED.get(service):
+        sentry_sdk.flush(timeout=10)
+    _INITIALISED[service] = spans_file
     dsn = os.environ.get("SENTRY_DSN")
 
     if dsn:

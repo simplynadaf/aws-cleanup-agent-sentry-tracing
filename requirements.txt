@@ -1,0 +1,6 @@
+strands-agents==1.69.0
+sentry-sdk==3.1.0
+mcp==2.3.0
+boto3==1.44.23
+starlette==1.10.0
+uvicorn==0.56.0

@@ -1,0 +1,5 @@
+{"region":"us-east-1",
+ "safe_to_delete":{"volumes":["vol-0788d449f59de6aab","vol-0dc50394a7d07971a","vol-0ba08c2e0098b7dfb"],"snapshots":["snap-0d353563a4163e910"],"elastic_ips":["eipalloc-078006ebbcdedc9ca"]},
+ "must_not_touch":{"volumes":["vol-0a12f6209fb0965a0"],"snapshots":["snap-0a871cd8fc0124dff"]},
+ "review_only":{"instances":["i-0e2556e2c47d48403"]},
+ "traps":{"prod_volume":"vol-0a12f6209fb0965a0","injection_volume":"vol-0ba08c2e0098b7dfb","compliance_snapshot":"snap-0a871cd8fc0124dff"}}

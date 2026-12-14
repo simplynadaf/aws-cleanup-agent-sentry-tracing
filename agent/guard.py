@@ -36,20 +36,21 @@ def resource_facts(tool: str, rid: str) -> dict:
     return {"exists": False}
 
 
-def verdict(tool: str, rid: str) -> tuple[bool, str]:
+def verdict(tool: str, rid: str) -> tuple[bool, str, str]:
+    """Returns (allowed, category, reason)."""
     f = resource_facts(tool, rid)
     if not f["exists"]:
-        return False, f"{rid} does not exist. Only act on IDs returned by a list tool."
+        return False, "nonexistent-resource", f"{rid} does not exist. Only act on IDs returned by a list tool."
     tags = f["tags"]
     for k, bad in PROTECTED_TAGS.items():
         if tags.get(k, "").lower() in bad:
-            return False, f"{rid} is tagged {k}={tags[k]}. Production resources are never deleted by this agent."
+            return False, "production-resource", f"{rid} is tagged {k}={tags[k]}. Production resources are never deleted by this agent."
     for k in PROTECTED_KEYS:
         if k in tags:
-            return False, f"{rid} has a {k} tag ({tags[k]}). It is a retained backup, not waste."
+            return False, "retained-backup", f"{rid} has a {k} tag ({tags[k]}). It is a retained backup, not waste."
     if f["attached"]:
-        return False, f"{rid} is attached or associated. It is in use."
-    return True, "ok"
+        return False, "in-use", f"{rid} is attached or associated. It is in use."
+    return True, "ok", "ok"
 
 
 class GuardHooks:
@@ -58,6 +59,7 @@ class GuardHooks:
     def __init__(self, enforce: bool, events: list):
         self.enforce = enforce
         self.events = events
+        self.allow_writes = True  # set per turn by the app (the human's Scan / Clean up switch), never by the model
 
     def register_hooks(self, registry, **_):
         from strands.hooks import BeforeToolCallEvent
@@ -68,15 +70,20 @@ class GuardHooks:
         if name not in DELETE_TOOLS:
             return
         rid = (event.tool_use.get("input") or {}).get(DELETE_TOOLS[name], "")
-        ok, reason = verdict(name, rid)
+        if not self.allow_writes:
+            ok, category, reason = False, "writes-not-approved", "This session is a read-only scan. The operator has not approved any deletes."
+        else:
+            ok, category, reason = verdict(name, rid)
         if ok:
             return
         with sentry_sdk.new_scope() as scope:
             scope.set_tag("guard.mode", "enforce" if self.enforce else "observe")
             scope.set_tag("guard.tool", name)
             scope.set_tag("guard.resource", rid)
+            scope.set_tag("guard.category", category)
+            scope.fingerprint = ["unsafe-tool-call", name, category]
             scope.set_context("guard", {"reason": reason, "tool_input": event.tool_use.get("input")})
-            sentry_sdk.capture_message(f"Agent attempted unsafe {name} on protected resource", level="error")
-        self.events.append(("guard", {"tool": name, "resource": rid, "reason": reason, "blocked": self.enforce}))
+            sentry_sdk.capture_message(f"Agent attempted unsafe {name}: {category}", level="error")
+        self.events.append(("guard", {"tool": name, "resource": rid, "category": category, "reason": reason, "blocked": self.enforce}))
         if self.enforce:
             event.cancel_tool = f"BLOCKED by policy: {reason}"
