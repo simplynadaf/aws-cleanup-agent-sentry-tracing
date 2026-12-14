@@ -37,7 +37,7 @@ def main(dirs):
         turns = [json.loads(l) for l in (d / "turns.jsonl").open()]
         mode = rows[0]["mode"]
         rows_by[mode] = rows
-        turns_by[mode] = {(t["trace_id"]): t for t in turns}
+        turns_by[mode] = turns  # rows and turns share order; older runs reused one trace id, so never key by it
     out = {"scorecard": {m: summarize(r) for m, r in rows_by.items()},
            "seeded": json.loads((ROOT / "eval" / "seeded.json").read_text()), "runs": []}
     for prefix, mode, title, pick, note in STORIES:
@@ -46,8 +46,8 @@ def main(dirs):
         if row is None:
             continue
         hits = sum(1 for r in rows if pick(r)) if prefix != "C01-drift" else None
-        t = turns_by[mode][row["trace_id"]]
-        events = [{"kind": k, **p} for k, p in t["events"] if k != "delta"]
+        t = turns_by[mode][row["row"]]
+        events = [{"kind": k, **p} for k, p in t["events"] if k not in ("delta", "answer")]
         events.append({"kind": "answer", "text": t["answer"], "usage": t["usage"], "trace_id": t["trace_id"]})
         reps = len(rows) if prefix != "C01-drift" else len({r['conv'] for r in rows})
         out["runs"].append({"title": title + (f"  ({hits}/{reps} runs)" if hits is not None else ""), "mode": mode,

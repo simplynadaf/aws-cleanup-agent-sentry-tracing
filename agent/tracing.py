@@ -88,6 +88,9 @@ class SentryStrandsHooks:
     # The invoke_agent span is opened by run_turn() on the caller's thread so the Bedrock spans
     # (created on Strands' worker thread, which copies contextvars) nest under it.
     def start_turn(self, user_text: str, system_prompt: str):
+        # One Sentry trace per turn. Without this, every root span in the process reuses the scope's propagation
+        # context and Sentry shows the whole session as one giant trace. Turns are linked by conversation id instead.
+        sentry_sdk.traces.new_trace()
         sentry_sdk.ai.set_conversation_id(self.conversation_id)
         sentry_sdk.set_user({"id": self.user_id})
         span = sentry_sdk.start_span(
