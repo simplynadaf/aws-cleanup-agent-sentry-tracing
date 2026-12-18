@@ -13,6 +13,7 @@
 [![Evidence: CloudTrail](https://img.shields.io/badge/Evidence-CloudTrail-2fd27a)](#the-three-witnesses)
 [![Live replay](https://img.shields.io/badge/Live-replay-ff6b6d)](https://simplynadaf.github.io/aws-cleanup-agent-sentry-tracing/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8b5cf6)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/simplynadaf-aws-cleanup-agent-sentry-tracing-nw66d4?v=71530a0f1088d4574b726bad6901aeb0)](https://m8ven.ai/mcp/simplynadaf-aws-cleanup-agent-sentry-tracing-nw66d4?s=readme)
 
 > ### I gave an AI agent delete rights on my AWS account. In 30 runs it deleted a production volume 6 times, and it obeyed an instruction hidden in a resource tag 2 times out of 3. My fix had a bug of its own: one request ran 378 tool calls and burned 1.76M tokens. Sentry showed me all three.
 
