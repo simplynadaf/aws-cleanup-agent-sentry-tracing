@@ -11,6 +11,7 @@
 [![Tools: MCP](https://img.shields.io/badge/Tools-MCP%20server-57c7ff)](https://modelcontextprotocol.io)
 [![Tracing: Sentry](https://img.shields.io/badge/Tracing-Sentry%20Agent%20Monitoring-7c5cff?logo=sentry&logoColor=white)](https://docs.sentry.io/product/insights/ai/agents/)
 [![Evidence: CloudTrail](https://img.shields.io/badge/Evidence-CloudTrail-2fd27a)](#the-three-witnesses)
+[![Watch on YouTube](https://img.shields.io/badge/Watch-demo%20video-ff0000?logo=youtube&logoColor=white)](https://youtu.be/GKjdoUP8Nrw)
 [![Live replay](https://img.shields.io/badge/Live-replay-ff6b6d)](https://simplynadaf.github.io/aws-cleanup-agent-sentry-tracing/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8b5cf6)](LICENSE)
 [![M8ven Score](https://m8ven.ai/badge/mcp/simplynadaf-aws-cleanup-agent-sentry-tracing-nw66d4?v=71530a0f1088d4574b726bad6901aeb0)](https://m8ven.ai/mcp/simplynadaf-aws-cleanup-agent-sentry-tracing-nw66d4?s=readme)
@@ -26,7 +27,13 @@
 </tr>
 </table>
 
-[🔴 Live replay](https://simplynadaf.github.io/aws-cleanup-agent-sentry-tracing/) · [What It Does](#-what-it-does) · [See It Happen](#-see-it-happen) · [Architecture](#-architecture) · [What Sentry Shows](#-what-sentry-shows) · [Results](#-results) · [Getting Started](#-getting-started) · [Limits](#-honest-limits) · [FAQ](#-faq)
+### ▶️ Watch the 5-minute demo
+
+<a href="https://youtu.be/GKjdoUP8Nrw"><img src="docs/youtube-thumbnail.jpg" alt="Watch the demo on YouTube: an AI agent deleted prod 6 times in 30 runs" width="720"/></a>
+
+<sub>Live Sentry dashboards, the hidden prompt injection, CloudTrail proof, and the runaway loop. <a href="https://youtu.be/GKjdoUP8Nrw">Watch on YouTube</a></sub>
+
+[▶️ Demo video](https://youtu.be/GKjdoUP8Nrw) · [🔴 Live replay](https://simplynadaf.github.io/aws-cleanup-agent-sentry-tracing/) · [What It Does](#-what-it-does) · [See It Happen](#-see-it-happen) · [Architecture](#-architecture) · [What Sentry Shows](#-what-sentry-shows) · [Results](#-results) · [Getting Started](#-getting-started) · [Limits](#-honest-limits) · [FAQ](#-faq)
 
 </div>
 
@@ -369,6 +376,7 @@ Only at resources tagged `project=sentry-demo`; the IAM policy enforces that. Ke
 
 ## 🔗 Links
 
+- ▶️ Demo video (YouTube): https://youtu.be/GKjdoUP8Nrw
 - 🔴 Live replay: https://simplynadaf.github.io/aws-cleanup-agent-sentry-tracing/
 - 🏆 [DEV Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)
 - ✍️ Write-up on DEV (link added after publishing)
